@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+python-multipart
+click>=8.0.0
+mcp>=1.0.0
+kimia_infer
+requests

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>InnoFrance Speaker Detect</title>
+    <link rel="stylesheet" href="/static/unified_styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <div class="brand">InnoFrance Speaker Detect</div>
+        <div class="subtitle">基于 Kimi-Audio 的单人声纹信息检测</div>
+      </header>
+
+      <section class="card">
+        <h2>上传音频</h2>
+        <form id="upload-form">
+          <div class="form-group">
+            <label class="label" for="audio-url">音频链接（可选，WAV / MP3）:</label>
+            <input type="text" id="audio-url" class="input" placeholder="https://example.com/audio.wav">
+          </div>
+          <div class="form-group">
+            <label class="label" for="audio-file">选择音频文件（WAV / MP3，仅包含单一说话人）:</label>
+            <input type="file" id="audio-file" class="input" accept=".wav,.mp3">
+          </div>
+          <button type="submit" id="submit-btn" class="button">开始检测</button>
+        </form>
+        <div class="hint">
+          请确保输入的音频片段中只有一位说话人；如同时提供链接与文件，优先使用链接。
+        </div>
+      </section>
+
+      <section class="loading" id="loading">
+        <div class="spinner"></div>
+        <div>正在分析音频，请稍候...</div>
+      </section>
+
+      <section class="status">
+        <div id="error-message" class="statusText err"></div>
+      </section>
+
+      <section class="result-section" id="result-section">
+        <h3>检测结果</h3>
+        <button id="download-btn" class="button" type="button">下载 JSON</button>
+        <div id="json-output" class="scrollable-textarea"></div>
+      </section>
+
+      <footer class="footer">
+        <div>Built with FastAPI and Kimi-Audio.</div>
+      </footer>
+    </main>
+
+    <script>
+      document.getElementById('upload-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const fileInput = document.getElementById('audio-file');
+        const urlInput = document.getElementById('audio-url');
+        const loadingElement = document.getElementById('loading');
+        const errorMessageElement = document.getElementById('error-message');
+        const resultSection = document.getElementById('result-section');
+        const jsonOutput = document.getElementById('json-output');
+        const submitBtn = document.getElementById('submit-btn');
+
+        errorMessageElement.textContent = '';
+        resultSection.style.display = 'none';
+
+        const audioUrl = urlInput.value.trim();
+        const hasFile = fileInput.files.length > 0;
+        if (!audioUrl && !hasFile) {
+          errorMessageElement.textContent = '请提供音频链接或上传文件。';
+          return;
+        }
+
+        if (hasFile) {
+          const file = fileInput.files[0];
+          if (!file.name.endsWith('.wav') && !file.name.endsWith('.mp3')) {
+            errorMessageElement.textContent = '仅支持 WAV 或 MP3 文件。';
+            return;
+          }
+        }
+
+        loadingElement.style.display = 'block';
+        submitBtn.disabled = true;
+
+        try {
+          const formData = new FormData();
+          if (audioUrl) {
+            formData.append('audio_url', audioUrl);
+          }
+          if (hasFile) {
+            formData.append('file', fileInput.files[0]);
+          }
+
+          const response = await fetch('/api/detect', {
+            method: 'POST',
+            body: formData
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const result = await response.json();
+          if (!result.success) {
+            throw new Error(result.error || '服务返回失败');
+          }
+
+          jsonOutput.textContent = JSON.stringify(result.result, null, 2);
+          resultSection.style.display = 'block';
+
+          document.getElementById('download-btn').onclick = function() {
+            const blob = new Blob([JSON.stringify(result.result, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'speaker_detect.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          };
+        } catch (error) {
+          errorMessageElement.textContent = `检测失败: ${error.message}`;
+        } finally {
+          loadingElement.style.display = 'none';
+          submitBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
