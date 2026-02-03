@@ -1,13 +1,15 @@
 # InnoFranceSpeakerDetect
 
-基于 Kimi-Audio 的单人说话人声纹信息检测服务。输入一段只包含单一说话人的音频片段，输出说话人 JSON 配置（`design_text` + `design_instruct`）。
+A Kimi-Audio powered single-speaker profile detector. Provide an audio clip that contains only one speaker, and get a JSON profile with `design_text` and `design_instruct`.
 
-## 功能
-- CLI 调用
-- FastAPI 服务 + Web 页面
-- MCP Server（stdio / SSE）
+![UI 1](docs/doc.png)
 
-## 安装
+## Features
+- CLI usage
+- FastAPI service + Web UI
+- MCP Server (stdio / SSE)
+
+## Installation
 ```bash
 cd InnoFranceSpeakerDetect
 python3 -m venv .venv
@@ -15,47 +17,47 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-配置模型路径：
+Configure the model path:
 ```bash
 cp env.example .env
-# 编辑 .env
+# edit .env
 ```
 
-## CLI 使用
+## CLI
 ```bash
 python3 -m app.cli /path/to/speaker.wav -o speaker.json
 ```
 
-## 服务启动
+## Run the service
 ```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8012
 ```
-访问 `http://localhost:8012` 使用 Web UI。
+Open `http://localhost:8012` for the Web UI.
 
-Web UI 也支持填写音频链接（`.wav` / `.mp3`）。
+The Web UI also supports an audio URL (`.wav` / `.mp3`).
 
 ## MCP Server
-stdio 模式：
+stdio mode:
 ```bash
 python3 -m app.mcp_server --transport stdio
 ```
 
-SSE 模式：
+SSE mode:
 ```bash
 python3 -m app.mcp_server --transport sse --host 127.0.0.1 --port 8013
 ```
 
-工具：
+Tools:
 - `detect_speaker(audio_path, output_path=None, model_path=None)`
 - `detect_speaker_from_url(audio_url, output_path=None, model_path=None)`
 
-## 输出说明
-输出是 JSON 数组，示例：
+## Output
+The output is a JSON array. Example:
 ```json
 [
   {
-    "design_text": "主持人，负责引导对话。",
-    "design_instruct": "女性，30岁左右，语速适中，音色清亮，表达亲和。"
+    "design_text": "Host responsible for leading the conversation.",
+    "design_instruct": "Female, around 30, medium pace, clear timbre, friendly tone."
   }
 ]
 ```
