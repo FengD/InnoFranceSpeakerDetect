@@ -17,6 +17,12 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Kimi-Audio dependency (required):
+```bash
+git clone https://github.com/MoonshotAI/Kimi-Audio
+pip install -e Kimi-Audio
+```
+
 Configure the model path:
 ```bash
 cp env.example .env
