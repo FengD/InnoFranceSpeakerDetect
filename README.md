@@ -1,3 +1,5 @@
+
+
 # InnoFranceSpeakerDetect
 
 A Kimi-Audio powered single-speaker profile detector. Provide an audio clip that contains only one speaker, and get a JSON profile with `design_text` and `design_instruct`.
@@ -25,8 +27,7 @@ pip install -e Kimi-Audio
 
 Configure the model path:
 ```bash
-cp env.example .env
-# edit .env
+export KIMI_AUDIO_MODEL_PATH=/path/to/Kimi-Audio-7B-Instruct
 ```
 
 ## CLI
